@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player Feedback Insight Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#19212e;--mut:#5d6775;--faint:#8a93a1;--line:#e4e8ee;--bg:#eef1f5;--card:#fff;--neg:#c0392b;--neu:#b9770e;--pos:#1e8449;--accent:#2e5e8c;--navy:#1f2a44;--wash:#f4f7fa}
+*{box-sizing:border-box}
+body{font-family:'IBM Plex Sans Thai',sans-serif;color:var(--ink);background:var(--bg);margin:0;line-height:1.62;font-size:14px}
+.sheet{max-width:940px;margin:26px auto;background:var(--card);box-shadow:0 1px 3px rgba(20,30,50,.06),0 10px 40px rgba(20,30,50,.08);border-radius:14px;overflow:hidden}
+.wrap{padding:40px 44px 52px}
+.head{position:relative;padding:34px 44px 26px;background:linear-gradient(135deg,#1f2a44 0%,#2e5e8c 100%);color:#fff}
+.head .kick{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#bcd0e6;font-weight:600}
+.head h1{font-family:'Fraunces',serif;font-weight:600;font-size:32px;line-height:1.15;margin:.28em 0 .35em;color:#fff}
+.metarow{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.metarow span{font-size:11.5px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);padding:3px 10px;border-radius:20px;color:#eaf1f8}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:38px 0 14px;display:flex;align-items:center;gap:11px}
+h2:first-of-type{margin-top:6px}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;background:var(--accent);color:#fff;font-family:'IBM Plex Sans Thai';font-size:13px;font-weight:700;flex:none}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,1fr);margin-top:-30px;padding:0 44px;position:relative;z-index:2}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px 14px;box-shadow:0 4px 14px rgba(20,30,50,.07);border-top:3px solid var(--accent)}
+.stat.neg{border-top-color:var(--neg)} .stat.pos{border-top-color:var(--pos)}
+.stat .n{font-family:'Fraunces',serif;font-size:28px;font-weight:600;line-height:1}
+.stat .l{font-size:11.5px;color:var(--mut);margin-top:6px;line-height:1.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.lead{font-size:14.5px}
+ul{margin:.2em 0;padding-left:20px} li{margin:.32em 0}
+table{width:100%;border-collapse:collapse;font-size:12.7px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{background:var(--navy);color:#fff;text-align:left;padding:10px 12px;font-weight:500;font-size:12px}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--wash)}
+.rank{font-family:'Fraunces',serif;font-weight:600;color:var(--accent);width:26px;font-size:15px}
+.num{font-weight:600;white-space:nowrap} .pct{color:var(--mut);font-weight:400;font-size:11px;margin-left:5px}
+.ex{color:var(--faint);font-size:11px;margin-top:2px}
+.badge{display:inline-block;padding:1.5px 10px;border-radius:20px;font-size:11px;font-weight:600;color:#fff}
+.pri-h{background:var(--neg)} .pri-m{background:var(--neu)} .pri-l{background:var(--pos)}
+.two{grid-template-columns:1.12fr .88fr;align-items:start}
+.chartbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.chartbox h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--navy)}
+.senti{display:flex;height:32px;border-radius:8px;overflow:hidden;margin:8px 0 6px;font-size:11.5px;color:#fff;font-weight:600}
+.senti div{display:flex;align-items:center;justify-content:center}
+.note{color:var(--mut);font-size:12px}
+.flag{background:#fdf1ef;border:1px solid #f1c9c2;border-left:4px solid var(--neg);border-radius:10px;padding:13px 16px}
+/* Root Cause + Impact */
+.rci{border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:12px;background:linear-gradient(180deg,#fff,#fcfdfe)}
+.rci-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rci-name{font-weight:700;font-size:15px;color:var(--navy)}
+.rci-meta{display:flex;align-items:center;gap:9px;flex:none}
+.rci-own{font-size:11.5px;color:var(--mut);border:1px solid var(--line);padding:2px 9px;border-radius:20px}
+.rci-bar-row{display:flex;align-items:center;gap:11px;margin:9px 0 11px}
+.rci-bar{flex:1;height:9px;background:#eef1f5;border-radius:6px;overflow:hidden}
+.rci-bar span{display:block;height:100%;border-radius:6px}
+.pri-hb{background:var(--neg)} .pri-mb{background:var(--neu)} .pri-lb{background:var(--pos)}
+.rci-n{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap} .rci-n small{font-weight:400;color:var(--faint);font-size:11px}
+.rci-body{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rci-cell{font-size:12.6px;line-height:1.55}
+.rci-k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:3px}
+/* rationale */
+.rats{grid-template-columns:repeat(3,1fr)}
+.rat{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.rat-h{font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:7px;padding-bottom:7px;border-bottom:2px solid var(--accent);display:inline-block}
+.rat ul{padding-left:17px} .rat li{font-size:12.3px;margin:.4em 0;line-height:1.5}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:14px}
+.step{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:11px 13px}
+.step .s-n{font-family:'Fraunces',serif;color:var(--accent);font-weight:600;font-size:12px}
+.step .s-t{font-weight:700;font-size:13px;margin:1px 0 3px}
+.step .s-d{font-size:11px;color:var(--mut);line-height:1.45}
+/* data dict */
+.mono{font-family:'IBM Plex Sans Thai',monospace;font-weight:600;color:var(--navy);font-size:12px;white-space:nowrap}
+.src{font-size:10.5px;font-weight:600;padding:1.5px 8px;border-radius:20px}
+.src-d{background:#e7eef6;color:#2e5e8c} .src-a{background:#efe6f5;color:#7d3c98} .src-h{background:#e6f3ea;color:#1e8449}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;color:var(--faint);font-size:11.5px}
+@media print{body{background:#fff}.sheet{box-shadow:none;margin:0;border-radius:0;max-width:none}.stat,.card,.chartbox,table,.rci,.rat,.step,.flag{break-inside:avoid}h2{break-after:avoid}.head{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:680px){.stats{grid-template-columns:repeat(2,1fr)}.two,.rats,.rci-body{grid-template-columns:1fr}.wrap,.head,.stats{padding-left:22px;padding-right:22px}}
+/* ---- design refinements ---- */
+.head{overflow:hidden}
+.head::after{content:"";position:absolute;top:-90px;right:-60px;width:340px;height:340px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 62%);pointer-events:none}
+.head .inner{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:26px}
+.head .htext{max-width:640px}
+.head h1{margin-top:.22em}
+.donut{flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
+.donut .dn{font-family:'Fraunces',serif;font-size:25px;font-weight:600;fill:#fff}
+.donut .dl{font-size:11px;fill:#cdddf0}
+.dlegend{display:flex;gap:14px;margin-top:13px;flex-wrap:wrap}
+.dlegend span{font-size:11.5px;color:#dbe6f2;display:inline-flex;align-items:center;gap:6px}
+.dlegend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.stat{transition:none}
+.stat .sub{font-size:10.5px;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);color:var(--faint);display:flex;align-items:center;gap:5px}
+.stat .up{color:var(--neg);font-weight:700}
+h2{margin-top:42px}
+.senti{height:34px;border-radius:9px;gap:2px;background:transparent}
+.senti div{border-radius:3px}
+.senti div:first-child{border-radius:9px 3px 3px 9px}
+.senti div:last-child{border-radius:3px 9px 9px 3px}
+.chartbox{box-shadow:0 2px 8px rgba(20,30,50,.04)}
+.rci{box-shadow:0 2px 8px rgba(20,30,50,.04)}
+@media print{.head::after{display:none}}
+@media(max-width:680px){.head .inner{flex-direction:column;align-items:flex-start}.donut{align-self:center}}
+</style></head><body><div class="sheet">
+
+<div class="head"><div class="inner"><div class="htext">
+<div class="kick">Player Feedback Insight Report · Game Publisher</div>
+<h1>Feedback ผู้เล่น 300 รายการ หลังอัปเดต &amp; เปิด Event</h1>
+<div class="metarow"><span>ช่วงข้อมูล 1–23 พ.ค. 2026</span><span>8 ช่องทาง</span><span>เวอร์ชัน v1.8.0–v1.9.1</span><span>จัดหมวดด้วย AI + สุ่มตรวจโดยมนุษย์ 10%</span></div>
+<div class="dlegend"><span><i style="background:var(--neg)"></i>Negative 211</span><span><i style="background:var(--neu)"></i>Neutral 67</span><span><i style="background:var(--pos)"></i>Positive 22</span></div>
+</div><svg class="donut" viewBox="0 0 132 132" width="132" height="132" aria-hidden="true">
+      <circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="15"/>
+      <g transform="rotate(-90 66 66)"><circle cx="66" cy="66" r="52" fill="none" stroke="var(--neg)" stroke-width="15" stroke-dasharray="229.80 96.93" stroke-dashoffset="-0.00" stroke-linecap="butt"/><circle cx="66" cy="66" r="52" fill="none" stroke="var(--neu)" stroke-width="15" stroke-dasharray="72.97 253.76" stroke-dashoffset="-229.80" stroke-linecap="butt"/><circle cx="66" cy="66" r="52" fill="none" stroke="var(--pos)" stroke-width="15" stroke-dasharray="23.96 302.77" stroke-dashoffset="-302.77" stroke-linecap="butt"/></g>
+      <text x="66" y="61" text-anchor="middle" class="dn">70%</text>
+      <text x="66" y="80" text-anchor="middle" class="dl">เชิงลบ</text>
+    </svg></div></div>
+
+<div class="grid stats">
+<div class="stat"><div class="n">300</div><div class="l">Feedback ที่วิเคราะห์</div><div class="sub">จาก 8 ช่องทาง · 4 เวอร์ชัน</div></div>
+<div class="stat neg"><div class="n" style="color:var(--neg)">70%</div><div class="l">Negative (เชิงลบ)</div><div class="sub"><span class="up">▲</span> สูงขึ้นใน v1.9.x</div></div>
+<div class="stat neg"><div class="n" style="color:var(--neg)">54</div><div class="l">รายการ High priority</div><div class="sub">18% ของทั้งหมด</div></div>
+<div class="stat"><div class="n" style="color:var(--accent)">74</div><div class="l">หมวดเด่น: Gameplay</div><div class="sub">25% ของทั้งหมด</div></div>
+</div>
+
+<div class="wrap">
+
+<h2><span class="chip">1</span>Executive Summary</h2>
+<div class="card lead"><ul>
+<li>อารมณ์โดยรวม <b>เป็นลบเด่นชัด</b> — Negative 211 (70%), Neutral 67 (22%), Positive 22 (7%)</li>
+<li>หมวดที่พบมากสุด: <b>Gameplay/Balance (74)</b>, UX/UI (42), Content Request &amp; Reward/Economy (40 เท่ากัน), Bug (37)</li>
+<li>มีรายการ <b>High priority 54 รายการ</b> กระจุกที่ บั๊กกระทบการต่อสู้, ความไม่แฟร์ของบาลานซ์ และความเชื่อมั่นด้านการเติมเงิน</li>
+<li><b>สัญญาณเสี่ยงสำคัญ:</b> อัตราการรายงานบั๊กและ Negative% <b>สูงขึ้นตามเวอร์ชัน v1.9.x</b> (Bug 7.5%→16.7%) บ่งชี้ regression หลังอัปเดต</li>
+<li>คำชมมาจาก <b>ดีไซน์ตัวละคร, UI ใหม่, เพลง และของแจกครบรอบ</b> — จุดแข็งที่ควรต่อยอดสื่อสาร</li>
+</ul></div>
+
+<h2><span class="chip">2</span>Feedback Overview</h2>
+<div class="grid two">
+<div class="chartbox"><h3>จำนวน Feedback ตามหมวด</h3><canvas id="cat" height="210"></canvas></div>
+<div class="chartbox"><h3>ภาระงานตามทีม (Suggested Owner)</h3><canvas id="own" height="210"></canvas></div>
+</div>
+<p class="note" style="margin-top:11px">เก็บจาก 8 ช่องทางครอบคลุมผู้เล่น 8 กลุ่มตั้งแต่ F2P ถึง Whale · <b>หมายเหตุคุณภาพข้อมูล:</b> ฟิลด์ game_area_hint มักไม่ตรงกับเนื้อหา จึงจัดหมวดจากข้อความจริงเป็นหลัก</p>
+
+<h2><span class="chip">3</span>Top 5 Issues</h2>
+<table><thead><tr><th>#</th><th>ประเด็น</th><th>จำนวน</th><th>หมวด</th><th>Priority</th><th>ทีม</th></tr></thead>
+<tbody><tr><td class="rank">1</td><td>ด่านบางส่วนยากเกินไปสำหรับผู้เล่นใหม่<div class="ex">ตัวอย่าง: FB-037</div></td>
+        <td class="num">12<span class="pct">4.0%</span></td><td>Gameplay / Balance</td>
+        <td><span class="badge pri-m">Medium</span></td><td>Game Design</td></tr><tr><td class="rank">2</td><td>อันดับ event แข่งขันสูงเกินไป ผู้เล่นทั่วไปแข่งยาก<div class="ex">ตัวอย่าง: FB-007</div></td>
+        <td class="num">11<span class="pct">3.7%</span></td><td>Gameplay / Balance</td>
+        <td><span class="badge pri-m">Medium</span></td><td>Game Design</td></tr><tr><td class="rank">3</td><td>Auto battle เลือกใช้สกิลไม่เหมาะสมจนแพ้ทั้งที่พลังถึง<div class="ex">ตัวอย่าง: FB-008</div></td>
+        <td class="num">10<span class="pct">3.3%</span></td><td>Gameplay / Balance</td>
+        <td><span class="badge pri-m">Medium</span></td><td>Game Design</td></tr><tr><td class="rank">4</td><td>บางทีมแข็งเกินไปใน PvP ทำให้ meta แคบ<div class="ex">ตัวอย่าง: FB-023</div></td>
+        <td class="num">10<span class="pct">3.3%</span></td><td>Gameplay / Balance</td>
+        <td><span class="badge pri-m">Medium</span></td><td>Game Design</td></tr><tr><td class="rank">5</td><td>บอสใหม่ใช้สกิล one-shot บ่อยจนรู้สึกไม่แฟร์<div class="ex">ตัวอย่าง: FB-003</div></td>
+        <td class="num">9<span class="pct">3.0%</span></td><td>Gameplay / Balance</td>
+        <td><span class="badge pri-h">High</span></td><td>Game Design</td></tr></tbody></table>
+
+<h2><span class="chip">4</span>Root Cause + Impact</h2>
+<p class="note" style="margin:-4px 0 13px">แต่ละคลัสเตอร์เกิดจากอะไร และกระทบธุรกิจมากแค่ไหน (เชิงตัวเลข) — เรียงตามความรุนแรง · ความยาวแถบ = จำนวนรายการ</p>
+<div class="rci">
+          <div class="rci-top">
+            <div class="rci-name">บั๊กการต่อสู้ & ประสิทธิภาพ</div>
+            <div class="rci-meta"><span class="badge pri-h">High</span><span class="rci-own">QA</span></div>
+          </div>
+          <div class="rci-bar-row"><div class="rci-bar"><span style="width:40%" class="pri-hb"></span></div><div class="rci-n">17 <small>รายการ</small></div></div>
+          <div class="rci-body"><div class="rci-cell"><div class="rci-k">Root Cause</div>แพตช์เสียง/เอนจินใน v1.9.x ทำให้เกิด regression — เสียงเอฟเฟกต์หายต้องรีสตาร์ต (9) และเฟรมตก/แลคในด่านบอส (8)</div>
+          <div class="rci-cell"><div class="rci-k">Business Impact</div>Bug rate ไต่จาก <b>7.5% → 16.7%</b> ใน 2 เวอร์ชัน (+9.2 จุด) · ทั้ง 17 รายการเป็น High · กระทบทุกแพลตฟอร์มเฉพาะคอนเทนต์ใหม่/Event → <b>เสี่ยงคะแนนรีวิวสโตร์ตก</b>ช่วง Event</div></div>
+        </div><div class="rci">
+          <div class="rci-top">
+            <div class="rci-name">บาลานซ์ & ดีไซน์การต่อสู้ไม่แฟร์</div>
+            <div class="rci-meta"><span class="badge pri-h">High</span><span class="rci-own">Game Design</span></div>
+          </div>
+          <div class="rci-bar-row"><div class="rci-bar"><span style="width:100%" class="pri-hb"></span></div><div class="rci-n">42 <small>รายการ</small></div></div>
+          <div class="rci-body"><div class="rci-cell"><div class="rci-k">Root Cause</div>ปรับเมต้า/ค่าพลัง + logic auto-battle หลังอัปเดต ไม่ผ่าน balance pass รอบสอง (บอส one-shot, ตัว OP ใน arena, PvP meta แคบ, ช่องว่างพลังอาวุธ)</div>
+          <div class="rci-cell"><div class="rci-k">Business Impact</div>หมวดใหญ่สุด Gameplay/Balance รวม <b>74 รายการ (25% ของทั้งหมด, 35% ของลบ)</b> · เป็นความกังวล "อันดับ 1" ของเกือบทุกกลุ่ม (F2P, Spender, Whale, Guild) → กระทบทั้งฐานจ่ายและไม่จ่าย</div></div>
+        </div><div class="rci">
+          <div class="rci-top">
+            <div class="rci-name">ความยาก & Onboarding ผู้เล่นใหม่</div>
+            <div class="rci-meta"><span class="badge pri-m">Medium</span><span class="rci-own">Product</span></div>
+          </div>
+          <div class="rci-bar-row"><div class="rci-bar"><span style="width:88%" class="pri-mb"></span></div><div class="rci-n">37 <small>รายการ</small></div></div>
+          <div class="rci-body"><div class="rci-cell"><div class="rci-k">Root Cause</div>เส้นโค้งความยากชันสำหรับมือใหม่ + Tutorial อัดข้อมูลเร็ว + UI อ่านยากบนมือถือ</div>
+          <div class="rci-cell"><div class="rci-k">Business Impact</div>New & Returning Player มี UX/UI เป็นกังวล <b>อันดับ 1</b> · UX/UI รวม <b>42 รายการ (14%)</b> → กระทบ conversion และ early-retention ของผู้เล่นใหม่โดยตรง</div></div>
+        </div><div class="rci">
+          <div class="rci-top">
+            <div class="rci-name">ความเชื่อมั่นการเติมเงิน</div>
+            <div class="rci-meta"><span class="badge pri-h">High</span><span class="rci-own">Marketing</span></div>
+          </div>
+          <div class="rci-bar-row"><div class="rci-bar"><span style="width:48%" class="pri-hb"></span></div><div class="rci-n">20 <small>รายการ</small></div></div>
+          <div class="rci-body"><div class="rci-cell"><div class="rci-k">Root Cause</div>ความโปร่งใส rate/pity ต่ำ + จังหวะเศรษฐกิจ F2P ตึง + การตั้งราคา/ความถี่แพ็ก</div>
+          <div class="rci-cell"><div class="rci-k">Business Impact</div>Gacha/Monetization รวม <b>24 รายการ (8%)</b> · กระทบกลุ่ม F2P + Light Spender <b>83 คน (28% ของฐาน)</b> ซึ่งเป็น funnel การจ่ายเงิน → เสี่ยงรายได้+ความเชื่อมั่นระยะยาว</div></div>
+        </div><div class="rci">
+          <div class="rci-top">
+            <div class="rci-name">เศรษฐกิจในเกม & การฟาร์ม</div>
+            <div class="rci-meta"><span class="badge pri-m">Medium</span><span class="rci-own">Game Design</span></div>
+          </div>
+          <div class="rci-bar-row"><div class="rci-bar"><span style="width:33%" class="pri-mb"></span></div><div class="rci-n">14 <small>รายการ</small></div></div>
+          <div class="rci-body"><div class="rci-cell"><div class="rci-k">Root Cause</div>อัตราดรอป/แหล่งรายได้ไม่สมดุลกับ sink ที่ต้องใช้ (วัสดุปลุกพลังหายาก, แต้มเควสต์รายสัปดาห์ไม่พอ)</div>
+          <div class="rci-cell"><div class="rci-k">Business Impact</div>Reward/Economy รวม <b>40 รายการ (13%)</b> → สร้างความรู้สึก "เล่นแล้วไม่คืบ" เพิ่มความเสี่ยง <b>churn เงียบ</b>ในกลุ่มเล่นยาว</div></div>
+        </div>
+
+<h2><span class="chip">5</span>Sentiment Summary</h2>
+<div class="card">
+<div class="senti">
+<div style="width:70%;background:var(--neg)">Negative 70%</div>
+<div style="width:22%;background:var(--neu)">Neutral 22%</div>
+<div style="width:7%;background:var(--pos)">Positive 7%</div></div>
+<p class="note">ผู้เล่นส่วนใหญ่มาเพื่อ “แจ้งปัญหา/ขอให้ปรับ” มากกว่าชม — สอดคล้องบริบทหลังอัปเดต/เปิด Event ความเห็น Neutral ส่วนใหญ่เป็น “คำขอฟีเจอร์” และ “ชมแต่ติ” ที่ยังมีประเด็นต้องจัดการ</p>
+</div>
+
+<h2><span class="chip">6</span>Recommended Actions (แยกตามทีม)</h2>
+<table><thead><tr><th>ทีม</th><th>ระดับ</th><th>สิ่งที่ควรทำต่อ</th></tr></thead><tbody><tr><td><b>QA</b></td><td><span class="badge pri-h">High</span></td><td>เร่งสืบหา regression ด้านเสียง/เฟรมเรตในด่านบอส และเคส “กดรับรางวัลแล้วของไม่เข้า inventory”; reproduce บน v1.9.1 เป็นอันดับแรก</td></tr><tr><td><b>Game Design</b></td><td><span class="badge pri-h">High</span></td><td>รีวิวบาลานซ์บอส one-shot และตัวละคร OP ใน arena, ตรวจ logic auto-battle, ปรับเส้นโค้งความยากสำหรับผู้เล่นใหม่</td></tr><tr><td><b>Marketing</b></td><td><span class="badge pri-h">High</span></td><td>สื่อสาร rate/pity ให้โปร่งใส, ทบทวนราคาแพ็ก/ความถี่ banner และจัดการการรับรู้ pay-to-win เพื่อรักษากลุ่ม F2P/Light</td></tr><tr><td><b>Product</b></td><td><span class="badge pri-m">Medium</span></td><td>ปรับ onboarding/Tutorial, เพิ่มปุ่ม claim-all, แก้ปุ่มย้อนกลับที่เด้งหน้าแรก, ทำหน้า pity/ประวัติเติมเงินให้ชัด</td></tr><tr><td><b>Community</b></td><td><span class="badge pri-m">Medium</span></td><td>ตอบเคส support ที่ค้าง, ขยายผลคำชม (ดีไซน์ตัวละคร/UI/เพลง) และเฝ้าระวัง Discord ที่ Negative สูงสุด (82%)</td></tr></tbody></table>
+
+<h2><span class="chip">7</span>Risk / Things to Watch</h2>
+<div class="grid two">
+<div class="flag">
+<b>High-priority clusters (54 รายการ)</b>
+<ul style="margin-top:7px"><li><b>9×</b> บอสใหม่ใช้สกิล one-shot บ่อยจนรู้สึกไม่แฟร์ <span class="ex">(FB-003)</span></li><li><b>9×</b> เสียงเอฟเฟกต์หายหลังจบต่อสู้ ต้องรีสตาร์ตเกมจึงกลับมา <span class="ex">(FB-032)</span></li><li><b>8×</b> เกมแลค/เฟรมตกในด่านบอสใหม่จนเล่นต่อสู้ไม่ทัน <span class="ex">(FB-069)</span></li><li><b>5×</b> เปิดกาชาหลายสิบครั้งยังไม่ได้ตัว rate up จนรู้สึกท้อ <span class="ex">(FB-001)</span></li><li><b>5×</b> ผู้เล่นรู้สึกว่าเกมมีแนวโน้ม pay-to-win มากขึ้นหลังอัปเดต <span class="ex">(FB-067)</span></li><li><b>5×</b> ตัวละครบางตัวแรงเกินไปใน arena จนแทบไม่มีทางสู้ <span class="ex">(FB-079)</span></li></ul>
+</div>
+<div class="chartbox"><h3>Bug% &amp; Negative% ตามเวอร์ชัน</h3><canvas id="ver" height="185"></canvas>
+<p class="note" style="margin-top:7px">เส้นแนวโน้มขึ้นใน v1.9.x = ควรตรวจ regression ของแพตช์ล่าสุดก่อน</p></div>
+</div>
+<ul style="margin-top:13px">
+<li>ไม่แก้บั๊กการต่อสู้ใน v1.9.1 เร็ว → เสี่ยงคะแนนรีวิวสโตร์ตกและผู้เล่นหลุดช่วง Event</li>
+<li>การรับรู้ pay-to-win + กาชาไม่ออก rate up → ความเสี่ยงต่อความเชื่อมั่นและรายได้ระยะยาว โดยเฉพาะ F2P/Light spender</li>
+<li>ปัญหา onboarding กระทบ conversion ของ New Player และการคงอยู่ของ Returning Player</li>
+</ul>
+
+<h2><span class="chip">8</span>Workflow & เหตุผลการเลือกเครื่องมือ</h2>
+<div class="flow">
+<div class="step"><div class="s-n">01</div><div class="s-t">Data</div><div class="s-d">นำเข้า 300 รายการ + ตรวจความครบ/profiling</div></div>
+<div class="step"><div class="s-n">02</div><div class="s-t">AI Classify</div><div class="s-d">จัด sentiment/category/priority/owner + สรุป</div></div>
+<div class="step"><div class="s-n">03</div><div class="s-t">Clean</div><div class="s-d">ถอด noise รวมแกนซ้ำ ~45 แบบ map กลับ 300</div></div>
+<div class="step"><div class="s-n">04</div><div class="s-t">Insight</div><div class="s-d">pivot + cross-tab version × bug/neg</div></div>
+<div class="step"><div class="s-n">05</div><div class="s-t">Validation</div><div class="s-d">สุ่มตรวจมนุษย์ 10% (30/30 ตรง)</div></div>
+<div class="step"><div class="s-n">06</div><div class="s-t">Report</div><div class="s-d">รายงานนี้ + Excel Dashboard</div></div>
+</div>
+<div class="grid rats"><div class="rat"><div class="rat-h">ทำไมเลือก Claude (LLM)</div><ul><li>เข้าใจ "ใจความ" ภาษาไทยที่มี noise (คำนำ/คำลงท้ายสุภาพ) ได้ดีกว่า rule-based ที่หลงคำลงท้าย เช่น “ถ้าแก้ได้จะดีมาก” ที่โผล่แม้บนคำชม</li><li>จัดหลายมิติพร้อมกันในรอบเดียว (sentiment + category + priority + owner + สรุป) จึงสม่ำเสมอ</li><li>บังคับ taxonomy ปิด (9 หมวด / 5 ทีม) ผ่าน system prompt และให้เหตุผลกำกับเคสกำกวมได้</li></ul></div><div class="rat"><div class="rat-h">ทำไม Batch ~30 รายการ/รอบ</div><ul><li>ทีละรายการ = เปลือง + ไม่คงเส้นคงวา · ทั้ง 300 รวดเดียว = เสี่ยงเกิน context, รูปแบบหลุด, ตรวจยาก</li><li>~30/รอบ คือจุดสมดุลของความสม่ำเสมอ, การคงบริบทในกลุ่ม, และขนาดที่พอดีกับการสุ่มตรวจ 10%</li><li>เสริมด้วย canonicalize: รวมข้อความแกนซ้ำ ~45 แบบ จัดครั้งเดียวแล้ว map กลับ → สม่ำเสมอ 100% ในประเด็นเดียวกัน</li></ul></div><div class="rat"><div class="rat-h">ข้อจำกัดของ Approach นี้</div><ul><li>ขึ้นกับคุณภาพ prompt + taxonomy; เคสกำกวม (auto-battle = Bug/Balance) ต้องใช้ดุลยพินิจ</li><li>ข้อมูลเป็น template สังเคราะห์ → แม่นกว่าข้อมูลจริงที่หลากหลาย/กำกวมกว่า</li><li>ยังไม่มี confidence score และ human-in-the-loop ทุกเคส High — production ควรเพิ่ม + ตรึง enum กันหมวดหลุดกรอบ</li></ul></div></div>
+<p class="note" style="margin-top:11px">Tools: Excel · AI (Claude) · Python (pandas/openpyxl) · HTML — Prompt เต็มอยู่ในชีต “5_Prompt_Log” ของไฟล์ Excel</p>
+
+<h2><span class="chip">9</span>Appendix</h2>
+<div class="card" style="margin-bottom:14px">
+<div class="rci-k" style="margin-bottom:8px">Data Dictionary — คำอธิบายฟิลด์</div>
+<table style="border:none"><thead><tr><th>Field</th><th>ที่มา</th><th>ค่า / ความหมาย</th></tr></thead><tbody><tr><td class="mono">feedback_id</td><td><span class="src src-d">Dataset</span></td><td>รหัสไม่ซ้ำ FB-001…FB-300</td></tr><tr><td class="mono">date</td><td><span class="src src-d">Dataset</span></td><td>1–23 พ.ค. 2026</td></tr><tr><td class="mono">source</td><td><span class="src src-d">Dataset</span></td><td>8 ช่องทาง (Discord, App/Play Store, Support…)</td></tr><tr><td class="mono">player_segment</td><td><span class="src src-d">Dataset</span></td><td>8 กลุ่ม (F2P, Light/Mid Spender, Whale, New…)</td></tr><tr><td class="mono">platform</td><td><span class="src src-d">Dataset</span></td><td>Android / iOS / PC Emulator</td></tr><tr><td class="mono">game_version</td><td><span class="src src-d">Dataset</span></td><td>v1.8.0 / v1.8.1 / v1.9.0 / v1.9.1</td></tr><tr><td class="mono">game_area_hint</td><td><span class="src src-d">Dataset</span></td><td>โซนในเกม (มักไม่ตรงเนื้อหา → ใช้เป็นบริบทรอง)</td></tr><tr><td class="mono">player_feedback</td><td><span class="src src-d">Dataset</span></td><td>ข้อความไทย (มี noise คำนำ/คำลงท้าย)</td></tr><tr><td class="mono">sentiment</td><td><span class="src src-a">AI</span></td><td>Positive / Neutral / Negative</td></tr><tr><td class="mono">category</td><td><span class="src src-a">AI</span></td><td>9 หมวดตาม Category Guide</td></tr><tr><td class="mono">priority</td><td><span class="src src-a">AI</span></td><td>High / Medium / Low</td></tr><tr><td class="mono">ai_summary</td><td><span class="src src-a">AI</span></td><td>สรุปประเด็น 1 ประโยค</td></tr><tr><td class="mono">suggested_owner</td><td><span class="src src-a">AI</span></td><td>QA / Game Design / Marketing / Community / Product</td></tr><tr><td class="mono">review_note</td><td><span class="src src-h">Human</span></td><td>ผลสุ่มตรวจ (เติม 30 รายการ)</td></tr></tbody></table>
+<p class="note" style="margin-top:9px"><b>ที่มา:</b> <span class="src src-d">Dataset</span> มากับข้อมูลดิบ · <span class="src src-a">AI</span> AI เติม · <span class="src src-h">Human</span> คนตรวจเติม · ตารางเต็มอยู่ในชีต “Data_Dictionary”</p>
+</div>
+<div class="card note">
+อ้างอิง feedback_id เต็มในไฟล์ <b>feedback_analysis.xlsx</b> · sheet “1_Feedback_Classified” (กรองตาม Category/Priority/Owner ได้) · ตารางสาเหตุ-ผลกระทบเต็มในชีต “2B_Root_Cause_Impact” ·
+ตัวอย่างประกอบ Top Issues: FB-037, FB-007, FB-008, FB-023, FB-003
+</div>
+
+<div class="foot">จัดทำโดยใช้ AI ช่วยจัดหมวดและสรุป + การสุ่มตรวจโดยมนุษย์ · ข้อมูลสังเคราะห์เพื่อการประเมิน · พิมพ์หน้านี้เป็น PDF ได้ (Ctrl/Cmd+P)</div>
+</div>
+
+<script>
+const TF="'IBM Plex Sans Thai',sans-serif";
+Chart.defaults.font.family=TF;
+Chart.defaults.color='#5d6775';
+const valueLabel={id:'valueLabel',afterDatasetsDraw(c){
+  const ctx=c.ctx; const horiz=c.options.indexAxis==='y';
+  c.data.datasets.forEach((ds,di)=>{const meta=c.getDatasetMeta(di);
+    meta.data.forEach((el,i)=>{const v=ds.data[i]; if(v==null)return;
+      ctx.save(); ctx.font='600 11px '+TF; ctx.fillStyle='#374252';
+      if(horiz){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(v,el.x+6,el.y);}
+      else{ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(v,el.x,el.y-4);}
+      ctx.restore();});});
+}};
+const GRID='#eceff3';
+new Chart(cat,{type:'bar',data:{labels:["Gameplay / Balance", "UX / UI", "Content Request", "Reward / Economy", "Bug / Technical Issue", "Gacha / Monetization", "Positive Feedback", "Event Feedback", "Account / Payment"],datasets:[{data:[74, 42, 40, 40, 37, 24, 22, 16, 5],backgroundColor:'#2e5e8c',hoverBackgroundColor:'#234a70',borderRadius:5,maxBarThickness:22}]},plugins:[valueLabel],options:{indexAxis:'y',layout:{padding:{right:22}},plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{grid:{color:GRID},border:{display:false},ticks:{precision:0}},y:{grid:{display:false},border:{display:false},ticks:{font:{size:11}}}}}});
+new Chart(own,{type:'bar',data:{labels:["Game Design", "Product", "QA", "Marketing", "Community"],datasets:[{data:[137, 66, 39, 35, 23],backgroundColor:['#1f2a44','#2e5e8c','#5a86b0','#9bb4cd','#c9d6e3'],borderRadius:5,maxBarThickness:54}]},plugins:[valueLabel],options:{layout:{padding:{top:16}},plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{y:{grid:{color:GRID},border:{display:false},ticks:{precision:0}},x:{grid:{display:false},border:{display:false},ticks:{font:{size:10.5}}}}}});
+new Chart(ver,{type:'line',data:{labels:["v1.8.0", "v1.8.1", "v1.9.0", "v1.9.1"],datasets:[
+{label:'Bug %',data:[11.4, 7.5, 12.9, 16.7],borderColor:'#c0392b',backgroundColor:'#c0392b',pointRadius:3,tension:.35,borderWidth:2.5},
+{label:'Negative %',data:[68.6, 59.7, 74.1, 76.9],borderColor:'#b9770e',backgroundColor:'#b9770e',pointRadius:3,tension:.35,borderWidth:2.5}]},
+options:{plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12,usePointStyle:true,pointStyle:'circle'}}},scales:{y:{grid:{color:GRID},border:{display:false},ticks:{callback:v=>v+'%'}},x:{grid:{display:false},border:{display:false}}}}});
+</script>
+</body></html>
